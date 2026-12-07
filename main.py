@@ -1,3 +1,5 @@
+from config import settings
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -5,7 +7,8 @@ from fastapi.responses import JSONResponse
 from routers import courts, bookings
 
 
-app = FastAPI(title="Reservation API")
+app = FastAPI(title=settings.app_title)
+
 app.include_router(courts.router)
 app.include_router(bookings.router)
 

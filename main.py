@@ -1,10 +1,16 @@
 from typing import Annotated, Literal
 from datetime import date
 
-from fastapi import FastAPI, HTTPException, Path, Query
+from fastapi import FastAPI, HTTPException, Path, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
+
 app = FastAPI(title="Reservation API")
+
+@app.exception_handler(Exception)
+async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 Sport = Literal["tennis", "padel", "badminton"]
 
@@ -53,6 +59,22 @@ def find_court(court_id: int) -> dict | None:
             return court
     return None
 
+def get_court_or_404(court_id: int) -> dict:
+    court = find_court(court_id)
+    if court is None:
+        raise HTTPException(status_code=404, detail="Court not found")
+    return court
+
+def is_slot_taken(data: BookingCreate) -> bool:
+    new_end = data.start_hour + data.duration
+    for booking in bookings:
+        same_court_and_day = booking["court_id"] == data.court_id and booking["day"] == data.day
+        existing_end = booking["start_hour"] + booking["duration"]
+        overlaps = data.start_hour < existing_end and booking["start_hour"] < new_end
+        if same_court_and_day and overlaps:
+            return True
+    return False
+
 
 @app.get("/")
 def home() -> dict:
@@ -82,19 +104,17 @@ def list_courts(
     return result[offset : offset + limit]
 
 
-@app.get("/courts/{court_id}", response_model=Court | None)
-def get_court(court_id: Annotated[int, Path(gt=0)]) -> dict | None:
-    return find_court(court_id)
+@app.get("/courts/{court_id}", response_model=Court)
+def get_court(court_id: Annotated[int, Path(gt=0)]) -> dict :
+    return get_court_or_404(court_id)
 
 
 @app.get("/courts/{court_id}/quote")
 def get_quote(
     court_id: Annotated[int, Path(gt=0)],
     hours: Annotated[int, Query(ge=1, le=4)],
-) -> dict | None:
-    court = find_court(court_id)
-    if court is None:
-        return None
+) -> dict:
+    court = get_court_or_404(court_id)
     return {"court": court["name"], "hours": hours, "total": court["price_per_hour"] * hours}
 
 
@@ -104,9 +124,11 @@ def list_bookings() -> list[dict]:
 
 bookings: list[dict] = []
 
-@app.post("/bookings", response_model= Booking)
+@app.post("/bookings", response_model= Booking, status_code=201)
 def create_booking(data: BookingCreate) -> dict:
-    court = find_court(data.court_id)
+    court = get_court_or_404(data.court_id)
+    if is_slot_taken(data):
+        raise HTTPException(status_code=409, detail="This slot is already booked")
     booking = {
         **data.model_dump(),
         "id": len(bookings) + 1,

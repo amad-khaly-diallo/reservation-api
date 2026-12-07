@@ -1,7 +1,69 @@
-from fastapi import FastAPI
+from typing import Annotated, Literal
+
+from fastapi import FastAPI, Path, Query
 
 app = FastAPI(title="Reservation API")
 
+Sport = Literal["tennis", "padel", "badminton"]
+
+courts: list[dict] = [
+    {"id": 1, "name": "Court central", "sport": "tennis", "surface": "terre battue", "price_per_hour": 20.0, "indoor": False},
+    {"id": 2, "name": "Court 2", "sport": "tennis", "surface": "dur", "price_per_hour": 15.0, "indoor": False},
+    {"id": 3, "name": "Court couvert", "sport": "tennis", "surface": "dur", "price_per_hour": 25.0, "indoor": True},
+    {"id": 4, "name": "Padel 1", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 30.0, "indoor": True},
+    {"id": 5, "name": "Padel 2", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 28.0, "indoor": False},
+    {"id": 6, "name": "Padel panoramique", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 36.0, "indoor": True},
+    {"id": 7, "name": "Badminton A", "sport": "badminton", "surface": "parquet", "price_per_hour": 12.5, "indoor": True},
+    {"id": 8, "name": "Badminton B", "sport": "badminton", "surface": "parquet", "price_per_hour": 12.5, "indoor": True},
+]
+
+
+def find_court(court_id: int) -> dict | None:
+    for court in courts:
+        if court["id"] == court_id:
+            return court
+    return None
+
+
 @app.get("/")
 def home() -> dict:
-    return {"message": "Bienvenue sur l'API de réservation :)"}
+    return {"message": "Bienvenue sur l'API de réservation"}
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.get("/courts")
+def list_courts(
+    sport: Sport | None = None,
+    indoor: bool | None = None,
+    max_price: Annotated[float | None, Query(gt=0)] = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[dict]:
+    result = courts
+    if sport is not None:
+        result = [c for c in result if c["sport"] == sport]
+    if indoor is not None:
+        result = [c for c in result if c["indoor"] == indoor]
+    if max_price is not None:
+        result = [c for c in result if c["price_per_hour"] <= max_price]
+    return result[offset : offset + limit]
+
+
+@app.get("/courts/{court_id}")
+def get_court(court_id: Annotated[int, Path(gt=0)]) -> dict | None:
+    return find_court(court_id)
+
+
+@app.get("/courts/{court_id}/quote")
+def get_quote(
+    court_id: Annotated[int, Path(gt=0)],
+    hours: Annotated[int, Query(ge=1, le=4)],
+) -> dict | None:
+    court = find_court(court_id)
+    if court is None:
+        return None
+    return {"court": court["name"], "hours": hours, "total": court["price_per_hour"] * hours}

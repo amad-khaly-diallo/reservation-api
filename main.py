@@ -1,20 +1,49 @@
 from typing import Annotated, Literal
+from datetime import date
 
-from fastapi import FastAPI, Path, Query
+from fastapi import FastAPI, HTTPException, Path, Query
+from pydantic import BaseModel, Field, field_validator
 
 app = FastAPI(title="Reservation API")
 
 Sport = Literal["tennis", "padel", "badminton"]
 
+class BookingCreate(BaseModel):
+    court_id: int = Field(gt=0)
+    day: date
+    start_hour: int = Field(ge=8, le=21)
+    duration: int = Field(ge=1, le=4)
+    customer_name: str = Field(min_length=2, max_length=50)
+    
+    @field_validator("day")
+    @classmethod
+    def day_not_in_past(cls, value: date) -> date:
+        if value < date.today():
+            raise ValueError("La date ne peut pas être dans le passé")
+        return value
+    
+class Booking(BookingCreate):
+    id: int
+    total_price: float
+
+class Court(BaseModel):
+    id: int
+    name: str
+    sport: Sport
+    surface: str
+    price_per_hour: float
+    indoor: bool
+
+
 courts: list[dict] = [
-    {"id": 1, "name": "Court central", "sport": "tennis", "surface": "terre battue", "price_per_hour": 20.0, "indoor": False},
-    {"id": 2, "name": "Court 2", "sport": "tennis", "surface": "dur", "price_per_hour": 15.0, "indoor": False},
-    {"id": 3, "name": "Court couvert", "sport": "tennis", "surface": "dur", "price_per_hour": 25.0, "indoor": True},
-    {"id": 4, "name": "Padel 1", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 30.0, "indoor": True},
-    {"id": 5, "name": "Padel 2", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 28.0, "indoor": False},
-    {"id": 6, "name": "Padel panoramique", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 36.0, "indoor": True},
-    {"id": 7, "name": "Badminton A", "sport": "badminton", "surface": "parquet", "price_per_hour": 12.5, "indoor": True},
-    {"id": 8, "name": "Badminton B", "sport": "badminton", "surface": "parquet", "price_per_hour": 12.5, "indoor": True},
+    {"id": 1, "name": "Court central", "sport": "tennis", "surface": "terre battue", "price_per_hour": 20.0, "indoor": False, "padlock_code": "4821"},
+    {"id": 2, "name": "Court 2", "sport": "tennis", "surface": "dur", "price_per_hour": 15.0, "indoor": False, "padlock_code": "1234"},
+    {"id": 3, "name": "Court couvert", "sport": "tennis", "surface": "dur", "price_per_hour": 25.0, "indoor": True, "padlock_code": "4567"},
+    {"id": 4, "name": "Padel 1", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 30.0, "indoor": True, "padlock_code": "5678"},
+    {"id": 5, "name": "Padel 2", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 28.0, "indoor": False, "padlock_code": "6789"},
+    {"id": 6, "name": "Padel panoramique", "sport": "padel", "surface": "gazon synthétique", "price_per_hour": 36.0, "indoor": True, "padlock_code": "7890"},
+    {"id": 7, "name": "Badminton A", "sport": "badminton", "surface": "parquet", "price_per_hour": 12.5, "indoor": True, "padlock_code": "8901"},
+    {"id": 8, "name": "Badminton B", "sport": "badminton", "surface": "parquet", "price_per_hour": 12.5, "indoor": True, "padlock_code": "9012"},
 ]
 
 
@@ -35,7 +64,7 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@app.get("/courts")
+@app.get("/courts", response_model=list[Court])
 def list_courts(
     sport: Sport | None = None,
     indoor: bool | None = None,
@@ -53,7 +82,7 @@ def list_courts(
     return result[offset : offset + limit]
 
 
-@app.get("/courts/{court_id}")
+@app.get("/courts/{court_id}", response_model=Court | None)
 def get_court(court_id: Annotated[int, Path(gt=0)]) -> dict | None:
     return find_court(court_id)
 
@@ -67,3 +96,21 @@ def get_quote(
     if court is None:
         return None
     return {"court": court["name"], "hours": hours, "total": court["price_per_hour"] * hours}
+
+
+@app.get("/bookings", response_model=list[Booking])
+def list_bookings() -> list[dict]:
+    return bookings
+
+bookings: list[dict] = []
+
+@app.post("/bookings", response_model= Booking)
+def create_booking(data: BookingCreate) -> dict:
+    court = find_court(data.court_id)
+    booking = {
+        **data.model_dump(),
+        "id": len(bookings) + 1,
+        "total_price": court["price_per_hour"] * data.duration,
+    }
+    bookings.append(booking)
+    return booking

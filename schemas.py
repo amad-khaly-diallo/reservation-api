@@ -1,0 +1,33 @@
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+
+Sport = Literal["tennis", "padel", "badminton"]
+
+class BookingCreate(BaseModel):
+    court_id: int = Field(gt=0)
+    day: date
+    start_hour: int = Field(ge=8, le=21)
+    duration: int = Field(ge=1, le=4)
+    customer_name: str = Field(min_length=2, max_length=50)
+    
+    @field_validator("day")
+    @classmethod
+    def day_not_in_past(cls, value: date) -> date:
+        if value < date.today():
+            raise ValueError("La date ne peut pas être dans le passé")
+        return value
+    
+class Booking(BookingCreate):
+    id: int
+    total_price: float
+
+class Court(BaseModel):
+    id: int
+    name: str
+    sport: Sport
+    surface: str
+    price_per_hour: float
+    indoor: bool

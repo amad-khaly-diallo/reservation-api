@@ -1,3 +1,7 @@
+from datetime import date
+
+from sqlalchemy import ForeignKey, String
+
 from sqlalchemy import String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -16,3 +20,15 @@ class CourtDB(Base):
     price_per_hour: Mapped[float]
     indoor: Mapped[bool]
     padlock_code: Mapped[str] = mapped_column(String(10))
+
+
+class BookingDB(Base):
+    __tablename__ = "bookings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    court_id: Mapped[int] = mapped_column(ForeignKey("courts.id"))
+    day: Mapped[date]
+    start_hour: Mapped[int]
+    duration: Mapped[int]
+    customer_name: Mapped[str] = mapped_column(String(50))
+    total_price: Mapped[float]

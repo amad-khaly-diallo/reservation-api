@@ -6,6 +6,6 @@ class Settings(BaseSettings):
 
     app_title: str = "Reservation API"
     debug: bool = False
+    database_url: str
 
-
-settings = Settings()
+settings = Settings()  # pyright: ignore[reportCallIssue]

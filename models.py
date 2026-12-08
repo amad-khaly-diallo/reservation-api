@@ -1,6 +1,7 @@
 from datetime import date
+from decimal import Decimal
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, Numeric, String
 
 from sqlalchemy import String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -17,7 +18,7 @@ class CourtDB(Base):
     name: Mapped[str] = mapped_column(String(100))
     sport: Mapped[str] = mapped_column(String(20))
     surface: Mapped[str] = mapped_column(String(50))
-    price_per_hour: Mapped[float]
+    price_per_hour: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     indoor: Mapped[bool]
     padlock_code: Mapped[str] = mapped_column(String(10))
 
@@ -31,4 +32,4 @@ class BookingDB(Base):
     start_hour: Mapped[int]
     duration: Mapped[int]
     customer_name: Mapped[str] = mapped_column(String(50))
-    total_price: Mapped[float]
+    total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))

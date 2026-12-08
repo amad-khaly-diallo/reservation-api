@@ -9,7 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query
 
 from data import get_court_or_404
-from schemas import Court, Sport
+from schemas import Court, Sport, Quote
 
 router = APIRouter(prefix="/courts", tags=["courts"])
 
@@ -41,7 +41,7 @@ def get_court(court_id: Annotated[int, Path(gt=0)]) -> CourtDB :
 def get_quote(
     court_id: Annotated[int, Path(gt=0)],
     hours: Annotated[int, Query(ge=1, le=4)],
-) -> dict:
+) -> Quote:
     with Session(engine) as session:
         court = get_court_or_404(session, court_id)
-    return {"court": court.name, "hours": hours, "total": court.price_per_hour * hours}
+        return Quote(court=court.name, hours=hours, total=float(court.price_per_hour * hours))

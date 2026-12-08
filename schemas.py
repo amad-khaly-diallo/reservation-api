@@ -31,3 +31,8 @@ class Court(BaseModel):
     surface: str
     price_per_hour: float
     indoor: bool
+
+class Quote(BaseModel):
+    court: str
+    hours: int
+    total: float

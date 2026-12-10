@@ -28,8 +28,17 @@ class BookingDB(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     court_id: Mapped[int] = mapped_column(ForeignKey("courts.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     day: Mapped[date]
     start_hour: Mapped[int]
     duration: Mapped[int]
-    customer_name: Mapped[str] = mapped_column(String(50))
     total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+
+
+
+class UserDB(Base):
+    __tablename__ = "users"
+    
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    hashed_password: Mapped[str] = mapped_column(String(255))

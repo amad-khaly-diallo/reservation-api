@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 Sport = Literal["tennis", "padel", "badminton"]
@@ -11,7 +11,6 @@ class BookingCreate(BaseModel):
     day: date
     start_hour: int = Field(ge=8, le=21)
     duration: int = Field(ge=1, le=4)
-    customer_name: str = Field(min_length=2, max_length=50)
     
     @field_validator("day")
     @classmethod
@@ -22,6 +21,7 @@ class BookingCreate(BaseModel):
     
 class Booking(BookingCreate):
     id: int
+    user_id: int
     total_price: float
 
 class Court(BaseModel):
@@ -36,3 +36,18 @@ class Quote(BaseModel):
     court: str
     hours: int
     total: float
+    
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=32)
+
+
+class User(BaseModel):
+    id: int
+    email: EmailStr
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str

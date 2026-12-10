@@ -4,13 +4,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 
-from routers import courts, bookings
+from routers import courts, bookings, auth
 
 
 app = FastAPI(title=settings.app_title)
 
 app.include_router(courts.router)
 app.include_router(bookings.router)
+app.include_router(auth.router)
 
 
 @app.exception_handler(Exception)

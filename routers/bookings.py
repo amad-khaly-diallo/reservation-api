@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, BackgroundTasks
 from security import CurrentUser
 from sqlalchemy import select
-
+from emails import send_booking_confirmation
 from database import SessionDep
 from models import BookingDB
 
@@ -15,6 +15,7 @@ def create_booking(
     data: BookingCreate, 
     session: SessionDep,
     current_user: CurrentUser,
+    backeground_tasks: BackgroundTasks,
 ) -> BookingDB:
     court = get_court_or_404(session, data.court_id)
     if is_slot_taken(session, data):
@@ -27,6 +28,7 @@ def create_booking(
     session.add(booking)
     session.commit()
     session.refresh(booking)
+    backeground_tasks.add_task(send_booking_confirmation, current_user.email, booking.id)
     return booking
 
 

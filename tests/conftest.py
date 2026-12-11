@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 from decimal import Decimal
 from fastapi.testclient import TestClient
@@ -9,7 +10,10 @@ from database import get_session
 from main import app
 from models import BookingDB, CourtDB, UserDB
 
-TEST_DATABASE_URL = "postgresql+psycopg://reservation:reservation@localhost:5432/reservation_test"
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql+psycopg://reservation:reservation@localhost:5432/reservation_test",
+)
 
 test_engine = create_engine(TEST_DATABASE_URL)
 

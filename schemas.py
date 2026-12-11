@@ -6,12 +6,14 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 Sport = Literal["tennis", "padel", "badminton"]
 
-class BookingCreate(BaseModel):
+class BookingBase(BaseModel):
     court_id: int = Field(gt=0)
     day: date
     start_hour: int = Field(ge=8, le=21)
     duration: int = Field(ge=1, le=4)
-    
+
+
+class BookingCreate(BookingBase):
     @field_validator("day")
     @classmethod
     def day_not_in_past(cls, value: date) -> date:
@@ -19,7 +21,7 @@ class BookingCreate(BaseModel):
             raise ValueError("La date ne peut pas être dans le passé")
         return value
     
-class Booking(BookingCreate):
+class Booking(BookingBase):
     id: int
     user_id: int
     total_price: float

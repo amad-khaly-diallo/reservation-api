@@ -60,3 +60,33 @@ def test_create_booking_without_token(client, courts):
         json={"court_id": courts[0].id, "day": tomorrow.isoformat(), "start_hour": 10, "duration": 2},
     )
     assert response.status_code == 401
+
+def register_and_login(client: TestClient, email: str) -> dict[str, str]:
+    client.post("/auth/register", json={"email": email, "password": "secret123"})
+    response = client.post("/auth/login", data={"username": email, "password": "secret123"})
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+def test_list_bookings_without_token(client):
+    response = client.get("/bookings")
+    assert response.status_code == 401
+
+
+def test_list_bookings_only_returns_own_bookings(client, courts, auth_headers):
+    tomorrow = date.today() + timedelta(days=1)
+    mine = client.post(
+        "/bookings",
+        json={"court_id": courts[0].id, "day": tomorrow.isoformat(), "start_hour": 10, "duration": 1},
+        headers=auth_headers,
+    ).json()
+
+    other_headers = register_and_login(client, "other@example.com")
+    client.post(
+        "/bookings",
+        json={"court_id": courts[1].id, "day": tomorrow.isoformat(), "start_hour": 10, "duration": 1},
+        headers=other_headers,
+    )
+
+    response = client.get("/bookings", headers=auth_headers)
+    assert response.status_code == 200
+    assert [b["id"] for b in response.json()] == [mine["id"]]

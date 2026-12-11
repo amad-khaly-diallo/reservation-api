@@ -33,5 +33,10 @@ def create_booking(
 
 
 @router.get("", response_model=list[Booking])
-def list_bookings(session: SessionDep) -> list[BookingDB]:
-    return list(session.scalars(select(BookingDB).order_by(BookingDB.id)))
+def list_bookings(session: SessionDep, current_user: CurrentUser) -> list[BookingDB]:
+    statement = (
+        select(BookingDB)
+        .where(BookingDB.user_id == current_user.id)
+        .order_by(BookingDB.id)
+    )
+    return list(session.scalars(statement))

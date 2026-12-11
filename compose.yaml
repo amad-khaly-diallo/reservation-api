@@ -1,4 +1,17 @@
 services:
+  api:
+    build: .
+    container_name: reservation-api
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://reservation:reservation@db:5432/reservation
+      SMTP_HOST: mailpit
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:17
     container_name: reservation-db
@@ -10,6 +23,12 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reservation -d reservation"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
   mailpit:
     image: axllent/mailpit
     container_name: reservation-mailpit

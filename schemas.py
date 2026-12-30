@@ -3,8 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
-
 Sport = Literal["tennis", "padel", "badminton"]
+
 
 class BookingBase(BaseModel):
     court_id: int = Field(gt=0)
@@ -20,11 +20,13 @@ class BookingCreate(BookingBase):
         if value < date.today():
             raise ValueError("La date ne peut pas être dans le passé")
         return value
-    
+
+
 class Booking(BookingBase):
     id: int
     user_id: int
     total_price: float
+
 
 class Court(BaseModel):
     id: int
@@ -34,11 +36,12 @@ class Court(BaseModel):
     price_per_hour: float
     indoor: bool
 
+
 class Quote(BaseModel):
     court: str
     hours: int
     total: float
-    
+
 
 class UserCreate(BaseModel):
     email: EmailStr

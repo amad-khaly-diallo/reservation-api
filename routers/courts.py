@@ -1,14 +1,12 @@
-from sqlalchemy import select
-
-from database import SessionDep
-from models import CourtDB
-
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
+from sqlalchemy import select
 
 from data import get_court_or_404
-from schemas import Court, Sport, Quote
+from database import SessionDep
+from models import CourtDB
+from schemas import Court, Quote, Sport
 
 
 def get_valid_court(
@@ -22,6 +20,7 @@ ValidCourt = Annotated[CourtDB, Depends(get_valid_court)]
 
 
 router = APIRouter(prefix="/courts", tags=["courts"])
+
 
 @router.get("", response_model=list[Court])
 def list_courts(
@@ -42,13 +41,17 @@ def list_courts(
     statement = statement.order_by(CourtDB.id).offset(offset).limit(limit)
     return list(session.scalars(statement))
 
+
 @router.get("/{court_id}", response_model=Court)
 def get_court(court: ValidCourt) -> CourtDB:
     return court
+
 
 @router.get("/{court_id}/quote")
 def get_quote(
     court: ValidCourt,
     hours: Annotated[int, Query(ge=1, le=4)],
 ) -> Quote:
-    return Quote(court=court.name, hours=hours, total=float(court.price_per_hour * hours))
+    return Quote(
+        court=court.name, hours=hours, total=float(court.price_per_hour * hours)
+    )

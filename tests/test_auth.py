@@ -1,6 +1,3 @@
-
-
-
 def test_register(client):
     response = client.post(
         "/auth/register",
@@ -11,7 +8,7 @@ def test_register(client):
     assert user["email"] == "amad@example.com"
     assert "id" in user
     assert "hashed_password" not in user
-    
+
 
 def test_login(client):
     client.post(

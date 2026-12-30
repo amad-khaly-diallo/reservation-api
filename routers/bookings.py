@@ -1,18 +1,19 @@
-from fastapi import APIRouter, HTTPException, BackgroundTasks
-from security import CurrentUser
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from sqlalchemy import select
-from emails import send_booking_confirmation
-from database import SessionDep
-from models import BookingDB
 
 from data import get_court_or_404, is_slot_taken
+from database import SessionDep
+from emails import send_booking_confirmation
+from models import BookingDB
 from schemas import Booking, BookingCreate
+from security import CurrentUser
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
+
 @router.post("", response_model=Booking, status_code=201)
 def create_booking(
-    data: BookingCreate, 
+    data: BookingCreate,
     session: SessionDep,
     current_user: CurrentUser,
     backeground_tasks: BackgroundTasks,
@@ -28,7 +29,9 @@ def create_booking(
     session.add(booking)
     session.commit()
     session.refresh(booking)
-    backeground_tasks.add_task(send_booking_confirmation, current_user.email, booking.id)
+    backeground_tasks.add_task(
+        send_booking_confirmation, current_user.email, booking.id
+    )
     return booking
 
 

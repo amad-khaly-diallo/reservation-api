@@ -5,4 +5,3 @@ def test_list_courts_filtered_by_sport(client, courts):
     assert len(listed_courts) == 2
     for court in listed_courts:
         assert court["sport"] == "badminton"
-

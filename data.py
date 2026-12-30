@@ -1,12 +1,8 @@
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from models import BookingDB
-from models import CourtDB
-from database import engine
-
-from fastapi import HTTPException
-
+from models import BookingDB, CourtDB
 from schemas import BookingCreate
 
 bookings: list[dict] = []

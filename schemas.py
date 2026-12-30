@@ -3,7 +3,6 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
-
 Sport = Literal["tennis", "padel", "badminton"]
 
 class BookingBase(BaseModel):

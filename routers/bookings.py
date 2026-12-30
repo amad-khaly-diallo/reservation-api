@@ -1,12 +1,12 @@
-from fastapi import APIRouter, HTTPException, BackgroundTasks
-from security import CurrentUser
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from sqlalchemy import select
-from emails import send_booking_confirmation
-from database import SessionDep
-from models import BookingDB
 
 from data import get_court_or_404, is_slot_taken
+from database import SessionDep
+from emails import send_booking_confirmation
+from models import BookingDB
 from schemas import Booking, BookingCreate
+from security import CurrentUser
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 

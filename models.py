@@ -2,8 +2,6 @@ from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import ForeignKey, Numeric, String
-
-from sqlalchemy import String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 

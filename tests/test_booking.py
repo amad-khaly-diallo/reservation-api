@@ -1,7 +1,9 @@
 from datetime import date, timedelta
-from routers import bookings
+
 import pytest
 from conftest import TestClient
+
+from routers import bookings
 
 
 @pytest.fixture

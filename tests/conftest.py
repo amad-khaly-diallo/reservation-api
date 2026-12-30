@@ -1,8 +1,9 @@
 import os
 from collections.abc import Iterator
 from decimal import Decimal
-from fastapi.testclient import TestClient
+
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete
 from sqlalchemy.orm import Session
 

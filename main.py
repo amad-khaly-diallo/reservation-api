@@ -1,12 +1,11 @@
-from config import settings
 import time
+
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-
-from routers import courts, bookings, auth
-
+from config import settings
+from routers import auth, bookings, courts
 
 app = FastAPI(title=settings.app_title)
 

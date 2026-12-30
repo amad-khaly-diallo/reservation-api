@@ -1,14 +1,12 @@
-from sqlalchemy import select
-
-from database import SessionDep
-from models import CourtDB
-
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
+from sqlalchemy import select
 
 from data import get_court_or_404
-from schemas import Court, Sport, Quote
+from database import SessionDep
+from models import CourtDB
+from schemas import Court, Quote, Sport
 
 
 def get_valid_court(

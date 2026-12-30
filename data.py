@@ -30,7 +30,7 @@ def is_slot_taken(session: Session, data: BookingCreate) -> bool:
         .where(BookingDB.court_id == data.court_id)
         .where(BookingDB.day == data.day)
         .where(BookingDB.start_hour < new_end)
-        .where(data.start_hour < BookingDB.start_hour + BookingDB.duration)
+        .where(data.start_hour < BookingDB.start_hour)
         .limit(1)
     )
     return session.scalar(statement) is not None

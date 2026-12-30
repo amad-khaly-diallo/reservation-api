@@ -23,6 +23,7 @@ def get_test_session() -> Iterator[Session]:
     with Session(test_engine) as session:
         yield session
 
+
 app.dependency_overrides[get_session] = get_test_session
 
 
@@ -39,9 +40,30 @@ def clean_database() -> None:
 def courts() -> list[CourtDB]:
     with Session(test_engine, expire_on_commit=False) as session:
         courts = [
-            CourtDB(name="Badminton A", sport="badminton", surface="parquet", price_per_hour=Decimal("12.50"), indoor=True, padlock_code="1111"),
-            CourtDB(name="Badminton B", sport="badminton", surface="parquet", price_per_hour=Decimal("12.50"), indoor=True, padlock_code="2222"),
-            CourtDB(name="Court central", sport="tennis", surface="terre battue", price_per_hour=Decimal("20.00"), indoor=False, padlock_code="3333"),
+            CourtDB(
+                name="Badminton A",
+                sport="badminton",
+                surface="parquet",
+                price_per_hour=Decimal("12.50"),
+                indoor=True,
+                padlock_code="1111",
+            ),
+            CourtDB(
+                name="Badminton B",
+                sport="badminton",
+                surface="parquet",
+                price_per_hour=Decimal("12.50"),
+                indoor=True,
+                padlock_code="2222",
+            ),
+            CourtDB(
+                name="Court central",
+                sport="tennis",
+                surface="terre battue",
+                price_per_hour=Decimal("20.00"),
+                indoor=False,
+                padlock_code="3333",
+            ),
         ]
         session.add_all(courts)
         session.commit()

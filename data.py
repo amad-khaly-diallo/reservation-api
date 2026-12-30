@@ -13,11 +13,13 @@ bookings: list[dict] = []
 #             return court
 #     return None
 
+
 def get_court_or_404(session: Session, court_id: int) -> CourtDB:
     court = session.get(CourtDB, court_id)
     if court is None:
         raise HTTPException(status_code=404, detail="Court not found")
     return court
+
 
 def is_slot_taken(session: Session, data: BookingCreate) -> bool:
     new_end = data.start_hour + data.duration

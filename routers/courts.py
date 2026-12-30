@@ -21,6 +21,7 @@ ValidCourt = Annotated[CourtDB, Depends(get_valid_court)]
 
 router = APIRouter(prefix="/courts", tags=["courts"])
 
+
 @router.get("", response_model=list[Court])
 def list_courts(
     session: SessionDep,
@@ -40,13 +41,17 @@ def list_courts(
     statement = statement.order_by(CourtDB.id).offset(offset).limit(limit)
     return list(session.scalars(statement))
 
+
 @router.get("/{court_id}", response_model=Court)
 def get_court(court: ValidCourt) -> CourtDB:
     return court
+
 
 @router.get("/{court_id}/quote")
 def get_quote(
     court: ValidCourt,
     hours: Annotated[int, Query(ge=1, le=4)],
 ) -> Quote:
-    return Quote(court=court.name, hours=hours, total=float(court.price_per_hour * hours))
+    return Quote(
+        court=court.name, hours=hours, total=float(court.price_per_hour * hours)
+    )

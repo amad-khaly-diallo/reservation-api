@@ -17,7 +17,7 @@ def register(data: UserCreate, session: SessionDep) -> UserDB:
     existing = session.scalar(select(UserDB).where(UserDB.email == data.email))
     if existing is not None:
         raise HTTPException(status_code=409, detail="Email already registered")
-    user = UserDB(email=data.email, hashed_password = hash_password(data.password))
+    user = UserDB(email=data.email, hashed_password=hash_password(data.password))
     session.add(user)
     session.commit()
     return user
@@ -36,6 +36,7 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return Token(access_token=create_access_token(user.id), token_type="bearer")
+
 
 @router.get("/me", response_model=User)
 def read_me(current_user: CurrentUser) -> UserDB:

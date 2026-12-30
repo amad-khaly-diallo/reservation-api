@@ -10,9 +10,10 @@ from security import CurrentUser
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
+
 @router.post("", response_model=Booking, status_code=201)
 def create_booking(
-    data: BookingCreate, 
+    data: BookingCreate,
     session: SessionDep,
     current_user: CurrentUser,
     backeground_tasks: BackgroundTasks,
@@ -28,7 +29,9 @@ def create_booking(
     session.add(booking)
     session.commit()
     session.refresh(booking)
-    backeground_tasks.add_task(send_booking_confirmation, current_user.email, booking.id)
+    backeground_tasks.add_task(
+        send_booking_confirmation, current_user.email, booking.id
+    )
     return booking
 
 

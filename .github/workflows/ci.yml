@@ -5,6 +5,10 @@ on: push
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      JWT_SECRET_KEY: fake-key-for-ci-only-not-a-real-secret
+      DATABASE_URL: postgresql+psycopg://reservation:reservation@localhost:5432/reservation_test
+      TEST_DATABASE_URL: postgresql+psycopg://reservation:reservation@localhost:5432/reservation_test
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
